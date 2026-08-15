@@ -28,13 +28,27 @@ import QGroundControl.UTMSP
 ApplicationWindow {
     id:             mainWindow
     visible:        true
+    title:          QGroundControl.appName
 
     property bool   _utmspSendActTrigger
     property bool   _utmspStartTelemetry
+    property bool   _fmtAuthenticated: false
 
     Component.onCompleted: {
-        // Start the sequence of first run prompt(s)
-        firstRunPromptManager.nextPrompt()
+        fmtUserName.forceActiveFocus()
+    }
+
+    function fmtAttemptLogin() {
+        fmtLoginError.text = ""
+        if (QGroundControl.corePlugin.authenticate(fmtUserName.text, fmtPassword.text, fmtRememberUser.checked)) {
+            _fmtAuthenticated = true
+            fmtPassword.text = ""
+            firstRunPromptManager.nextPrompt()
+        } else {
+            fmtLoginError.text = qsTr("帳號或密碼錯誤 / Invalid account or password")
+            fmtPassword.selectAll()
+            fmtPassword.forceActiveFocus()
+        }
     }
 
     /// Saves main window position and size and re-opens it in the same position and size next time
@@ -275,8 +289,114 @@ ApplicationWindow {
         visible:        false
     }
 
+    Rectangle {
+        id:             fmtLoginOverlay
+        anchors.fill:   parent
+        z:              10000
+        visible:        !mainWindow._fmtAuthenticated
+        color:          "#07131d"
+
+        Rectangle {
+            anchors.centerIn: parent
+            width:            Math.min(parent.width * 0.88, ScreenTools.defaultFontPixelWidth * 54)
+            height:           fmtLoginLayout.implicitHeight + ScreenTools.defaultFontPixelHeight * 5
+            radius:           ScreenTools.defaultFontPixelWidth
+            color:            "#102431"
+            border.width:     1
+            border.color:     "#24b34b"
+
+            ColumnLayout {
+                id:                 fmtLoginLayout
+                anchors.centerIn:   parent
+                width:              parent.width - ScreenTools.defaultFontPixelWidth * 8
+                spacing:            ScreenTools.defaultFontPixelHeight * 0.65
+
+                Image {
+                    Layout.alignment:       Qt.AlignHCenter
+                    Layout.preferredWidth:  fmtLoginLayout.width * 0.62
+                    Layout.preferredHeight: Layout.preferredWidth * 0.55
+                    source:                 "qrc:/fmt/fmt-logo.png"
+                    fillMode:               Image.PreserveAspectFit
+                    smooth:                 true
+                    mipmap:                 true
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text:             qsTr("FMT Ground Control")
+                    color:            "white"
+                    font.bold:        true
+                    font.pointSize:   ScreenTools.largeFontPointSize
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text:             qsTr("V1.0.1  登入 / Sign in")
+                    color:            "#9fb6c4"
+                }
+
+                TextField {
+                    id:                 fmtUserName
+                    Layout.fillWidth:   true
+                    placeholderText:    qsTr("帳號 / Account")
+                    text:               QGroundControl.corePlugin.rememberedUser
+                    selectByMouse:      true
+                    onAccepted:         fmtPassword.forceActiveFocus()
+                }
+
+                TextField {
+                    id:                 fmtPassword
+                    Layout.fillWidth:   true
+                    placeholderText:    qsTr("密碼 / Password")
+                    echoMode:           fmtShowPassword.checked ? TextInput.Normal : TextInput.Password
+                    selectByMouse:      true
+                    onAccepted:         mainWindow.fmtAttemptLogin()
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    CheckBox {
+                        id:       fmtRememberUser
+                        text:     qsTr("記住帳號")
+                        checked:  QGroundControl.corePlugin.rememberedUser.length > 0
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    CheckBox {
+                        id:       fmtShowPassword
+                        text:     qsTr("顯示密碼")
+                    }
+                }
+
+                Label {
+                    id:                 fmtLoginError
+                    Layout.fillWidth:   true
+                    horizontalAlignment: Text.AlignHCenter
+                    color:              "#ff6b6b"
+                    wrapMode:           Text.WordWrap
+                }
+
+                Button {
+                    Layout.fillWidth: true
+                    text:             qsTr("登入 / Sign in")
+                    highlighted:      true
+                    onClicked:        mainWindow.fmtAttemptLogin()
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text:             qsTr("FMT 飛貓科技 · feimaotec.com")
+                    color:            "#78909c"
+                    font.pointSize:   ScreenTools.smallFontPointSize
+                }
+            }
+        }
+    }
+
     footer: LogReplayStatusBar {
-        visible: QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar.rawValue
+        visible: mainWindow._fmtAuthenticated && QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar.rawValue
     }
 
     MessageDialog {
@@ -383,7 +503,7 @@ ApplicationWindow {
                             height:             toolSelectDialog._toolButtonHeight
                             Layout.fillWidth:   true
                             text:               qsTr("Application Settings")
-                            imageResource:      "/res/QGCLogoFull.svg"
+                            imageResource:      "qrc:/fmt/fmt-logo.png"
                             imageColor:         "transparent"
                             visible:            !QGroundControl.corePlugin.options.combineSettingsAndSetup
                             onClicked: {

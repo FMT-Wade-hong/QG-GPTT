@@ -1,0 +1,25 @@
+message(STATUS "FMT: Enabling FMT Ground Control custom build")
+
+set_property(DIRECTORY ${CMAKE_SOURCE_DIR}
+    APPEND PROPERTY COMPILE_DEFINITIONS
+    QGC_CUSTOM_BUILD
+    CUSTOMHEADER="FmtCorePlugin.h"
+    CUSTOMCLASS=FmtCorePlugin
+)
+
+list(APPEND QGC_RESOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/fmt.qrc
+)
+set(QGC_RESOURCES ${QGC_RESOURCES} CACHE STRING "Paths to .qrc Resources" FORCE)
+
+set(CUSTOM_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FmtCorePlugin.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FmtCorePlugin.h
+    CACHE INTERNAL "" FORCE
+)
+
+set(CUSTOM_INCLUDE_DIRECTORIES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    CACHE INTERNAL "" FORCE
+)
+

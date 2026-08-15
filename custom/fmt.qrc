@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/fmt">
+        <file alias="fmt-logo.png">res/fmt-logo.png</file>
+    </qresource>
+</RCC>
+

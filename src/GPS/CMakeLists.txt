@@ -28,7 +28,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_
 CPMAddPackage(
     NAME px4-gpsdrivers
     GITHUB_REPOSITORY PX4/PX4-GPSDrivers
-    GIT_TAG main
+    # Pin the driver revision used when QGC v5.0.8 was released. Tracking
+    # main broke the GPSDriverUBX constructor and made builds non-reproducible.
+    GIT_TAG 0b9695881bd1e8f830ab4538ab3acc0050019eba
     SOURCE_SUBDIR src
 )
 

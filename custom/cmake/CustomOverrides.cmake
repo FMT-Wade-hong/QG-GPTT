@@ -1,0 +1,6 @@
+set(QGC_APP_NAME "FMTGroundControl" CACHE STRING "App Name" FORCE)
+set(QGC_APP_COPYRIGHT "Copyright (c) 2026 FMT Feimao Technology" CACHE STRING "Copyright" FORCE)
+set(QGC_APP_DESCRIPTION "FMT Ground Control Station" CACHE STRING "Description" FORCE)
+set(QGC_ORG_NAME "FMT Feimao Technology" CACHE STRING "Org Name" FORCE)
+set(QGC_ORG_DOMAIN "feimaotec.com" CACHE STRING "Domain" FORCE)
+set(QGC_PACKAGE_NAME "com.feimaotec.fmtgroundcontrol" CACHE STRING "Package Name" FORCE)
